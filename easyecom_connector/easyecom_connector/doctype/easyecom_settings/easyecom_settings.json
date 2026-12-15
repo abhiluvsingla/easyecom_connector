@@ -17,7 +17,9 @@
   "webhook_secret",
   "section_defaults",
   "company",
-  "default_warehouse"
+  "section_inventory",
+  "push_stock_enabled",
+  "warehouse_mappings"
  ],
  "fields": [
   {"fieldname": "enabled", "fieldtype": "Check", "label": "Enabled", "default": "0"},
@@ -32,7 +34,9 @@
   {"fieldname": "webhook_secret", "fieldtype": "Password", "label": "Webhook Secret", "description": "Used to verify incoming EasyEcom webhooks"},
   {"fieldname": "section_defaults", "fieldtype": "Section Break", "label": "Defaults"},
   {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company"},
-  {"fieldname": "default_warehouse", "fieldtype": "Link", "label": "Default Warehouse", "options": "Warehouse"}
+  {"fieldname": "section_inventory", "fieldtype": "Section Break", "label": "Inventory (ERPNext is the stock master)", "description": "Stock is received, moved, counted and scanned in ERPNext. The connector pushes stock levels from ERPNext to EasyEcom. It does not write stock from EasyEcom."},
+  {"fieldname": "push_stock_enabled", "fieldtype": "Check", "label": "Push Stock Levels to EasyEcom", "default": "0"},
+  {"fieldname": "warehouse_mappings", "fieldtype": "Table", "label": "Warehouse Mapping", "options": "EasyEcom Warehouse Mapping", "description": "Map each ERPNext leaf warehouse to its EasyEcom location."}
  ],
  "issingle": 1,
  "links": [],
