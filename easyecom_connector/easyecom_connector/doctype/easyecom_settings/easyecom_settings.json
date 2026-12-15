@@ -1,0 +1,50 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-15 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "base_url",
+  "email",
+  "api_key",
+  "api_secret",
+  "section_token",
+  "access_token",
+  "token_expires_at",
+  "section_webhook",
+  "webhook_secret",
+  "section_defaults",
+  "company",
+  "default_warehouse"
+ ],
+ "fields": [
+  {"fieldname": "enabled", "fieldtype": "Check", "label": "Enabled", "default": "0"},
+  {"fieldname": "base_url", "fieldtype": "Data", "label": "EasyEcom Base URL", "description": "https address of the EasyEcom API"},
+  {"fieldname": "email", "fieldtype": "Data", "label": "EasyEcom Login Email"},
+  {"fieldname": "api_key", "fieldtype": "Password", "label": "API Key"},
+  {"fieldname": "api_secret", "fieldtype": "Password", "label": "API Secret"},
+  {"fieldname": "section_token", "fieldtype": "Section Break", "label": "Token"},
+  {"fieldname": "access_token", "fieldtype": "Password", "label": "Access Token", "read_only": 1},
+  {"fieldname": "token_expires_at", "fieldtype": "Datetime", "label": "Token Expires At", "read_only": 1},
+  {"fieldname": "section_webhook", "fieldtype": "Section Break", "label": "Webhooks"},
+  {"fieldname": "webhook_secret", "fieldtype": "Password", "label": "Webhook Secret", "description": "Used to verify incoming EasyEcom webhooks"},
+  {"fieldname": "section_defaults", "fieldtype": "Section Break", "label": "Defaults"},
+  {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company"},
+  {"fieldname": "default_warehouse", "fieldtype": "Link", "label": "Default Warehouse", "options": "Warehouse"}
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-15 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "EasyEcom Connector",
+ "name": "EasyEcom Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "email": 1, "print": 1, "read": 1, "report": 1, "role": "System Manager", "share": 1, "write": 1}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

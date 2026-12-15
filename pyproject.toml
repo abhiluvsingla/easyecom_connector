@@ -1,0 +1,15 @@
+[project]
+name = "easyecom_connector"
+version = "0.1.0"
+description = "EasyEcom connector app for ERPNext v16"
+authors = [{ name = "Abhi Luv Singla" }]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["flit_core>=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.flit.module]
+name = "easyecom_connector"
