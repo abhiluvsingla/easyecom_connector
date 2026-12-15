@@ -8,6 +8,8 @@
  "field_order": [
   "event_key",
   "event_type",
+  "easyecom_account",
+  "company",
   "status",
   "attempts",
   "next_retry_at",
@@ -16,14 +18,81 @@
   "payload"
  ],
  "fields": [
-  {"fieldname": "event_key", "fieldtype": "Data", "label": "Event Key", "unique": 1, "reqd": 1, "in_list_view": 1, "read_only": 1, "description": "Dedupe key: event type plus event id, or a hash of the raw body"},
-  {"fieldname": "event_type", "fieldtype": "Data", "label": "Event Type", "in_list_view": 1, "read_only": 1},
-  {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "Queued\nProcessed\nIgnored\nFailed", "default": "Queued", "in_list_view": 1, "in_standard_filter": 1, "read_only": 1},
-  {"fieldname": "attempts", "fieldtype": "Int", "label": "Attempts", "default": "0", "read_only": 1},
-  {"fieldname": "next_retry_at", "fieldtype": "Datetime", "label": "Next Retry At", "read_only": 1},
-  {"fieldname": "received_at", "fieldtype": "Datetime", "label": "Received At", "read_only": 1},
-  {"fieldname": "last_error", "fieldtype": "Long Text", "label": "Last Error", "read_only": 1},
-  {"fieldname": "payload", "fieldtype": "Code", "label": "Payload", "options": "JSON", "read_only": 1}
+  {
+   "fieldname": "event_key",
+   "fieldtype": "Data",
+   "label": "Event Key",
+   "unique": 1,
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1,
+   "description": "Dedupe key: event type plus event id, or a hash of the raw body"
+  },
+  {
+   "fieldname": "event_type",
+   "fieldtype": "Data",
+   "label": "Event Type",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "easyecom_account",
+   "fieldtype": "Link",
+   "label": "EasyEcom Account",
+   "options": "EasyEcom Account",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Queued\nProcessed\nIgnored\nFailed",
+   "default": "Queued",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "attempts",
+   "fieldtype": "Int",
+   "label": "Attempts",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "next_retry_at",
+   "fieldtype": "Datetime",
+   "label": "Next Retry At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "received_at",
+   "fieldtype": "Datetime",
+   "label": "Received At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Long Text",
+   "label": "Last Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payload",
+   "fieldtype": "Code",
+   "label": "Payload",
+   "options": "JSON",
+   "read_only": 1
+  }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
@@ -34,7 +103,17 @@
  "naming_rule": "Random",
  "owner": "Administrator",
  "permissions": [
-  {"create": 0, "delete": 1, "email": 0, "print": 0, "read": 1, "report": 1, "role": "System Manager", "share": 0, "write": 0}
+  {
+   "create": 0,
+   "delete": 1,
+   "email": 0,
+   "print": 0,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 0,
+   "write": 0
+  }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",

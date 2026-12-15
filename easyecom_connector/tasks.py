@@ -1,4 +1,4 @@
-"""Scheduled tasks and the Frappe-side wiring for the EasyEcom API client."""
+"""Scheduled tasks and the Frappe-side wiring for the EasyEcom API client. Every job runs per enabled account."""
 
 import datetime as dt
 
@@ -8,7 +8,7 @@ from frappe.utils import get_datetime
 
 from easyecom_connector.easyecom.client import EasyEcomClient
 
-SETTINGS = "EasyEcom Settings"
+ACCOUNT = "EasyEcom Account"
 
 
 def _http_transport(method, url, headers, body):
@@ -23,47 +23,41 @@ def _http_transport(method, url, headers, body):
 def _to_epoch(value) -> float:
 	if not value:
 		return 0
-	return get_utc(value).timestamp()
+	return get_datetime(value).replace(tzinfo=dt.timezone.utc).timestamp()
 
 
-def get_utc(value) -> dt.datetime:
-	parsed = get_datetime(value)
-	return parsed.replace(tzinfo=dt.timezone.utc)
+def enabled_accounts() -> list[str]:
+	return frappe.get_all(ACCOUNT, filters={"enabled": 1}, pluck="name")
 
 
-def _store_token(token: str, expires_at: float) -> None:
-	# Save through the doc so Password fields are encrypted.
-	settings = frappe.get_single(SETTINGS)
-	settings.access_token = token
-	settings.token_expires_at = dt.datetime.fromtimestamp(expires_at, tz=dt.timezone.utc).replace(
-		tzinfo=None
-	)
-	settings.flags.ignore_permissions = True
-	settings.save()
+def make_client(account_name: str) -> EasyEcomClient:
+	account = frappe.get_doc(ACCOUNT, account_name)
 
+	def store_token(token: str, expires_at: float) -> None:
+		# Save through the doc so Password fields are encrypted.
+		account.access_token = token
+		account.token_expires_at = dt.datetime.fromtimestamp(expires_at, tz=dt.timezone.utc).replace(
+			tzinfo=None
+		)
+		account.flags.ignore_permissions = True
+		account.save()
 
-def make_client(settings=None) -> EasyEcomClient:
-	settings = settings or frappe.get_single(SETTINGS)
-	if not settings.base_url:
-		frappe.throw("Set EasyEcom Base URL in EasyEcom Settings first.")
 	return EasyEcomClient(
-		base_url=settings.base_url,
-		email=settings.email,
-		api_key=settings.get_password("api_key", raise_exception=False),
-		api_secret=settings.get_password("api_secret", raise_exception=False),
+		base_url=account.base_url,
+		email=account.email,
+		api_key=account.get_password("api_key", raise_exception=False),
+		api_secret=account.get_password("api_secret", raise_exception=False),
 		transport=_http_transport,
-		token=settings.get_password("access_token", raise_exception=False) or None,
-		token_expires_at=_to_epoch(settings.token_expires_at),
-		on_token=_store_token,
+		token=account.get_password("access_token", raise_exception=False) or None,
+		token_expires_at=_to_epoch(account.token_expires_at),
+		on_token=store_token,
 	)
 
 
 def refresh_token_if_needed():
-	"""Scheduled every 30 minutes. Refreshes the EasyEcom token before it expires."""
-	settings = frappe.get_single(SETTINGS)
-	if not settings.enabled:
-		return
-	try:
-		make_client(settings).ensure_token()
-	except Exception:
-		frappe.log_error(title="EasyEcom token refresh failed")
+	"""Scheduled every 30 minutes. Refreshes each enabled account's EasyEcom token before it expires."""
+	for name in enabled_accounts():
+		try:
+			make_client(name).ensure_token()
+		except Exception:
+			frappe.log_error(title=f"EasyEcom token refresh failed for {name}")

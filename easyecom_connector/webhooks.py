@@ -1,43 +1,53 @@
-"""Inbound EasyEcom webhooks: verify, store, dedupe, process, retry."""
+"""Inbound EasyEcom webhooks: verify, store, dedupe, process, retry. Each webhook URL names one EasyEcom Account."""
 
 import hashlib
 import json
 import traceback
 
 import frappe
-from frappe.utils import add_to_date, get_datetime, now_datetime
+from frappe.utils import add_to_date, now_datetime
 
 from easyecom_connector.easyecom.retry import next_retry_delay_seconds, should_retry
 from easyecom_connector.easyecom.signature import SIGNATURE_HEADER, verify_signature
 
+ACCOUNT_DOCTYPE = "EasyEcom Account"
 LOG_DOCTYPE = "EasyEcom Webhook Log"
 MAX_ERROR_LENGTH = 5000
 
-# event_type -> handler(payload). Order, return and product handlers are added in later steps.
+# event_type -> handler(payload, account_name). Order, return and product handlers are added in later steps.
 HANDLERS = {}
 
 
-def _event_key(payload: dict, body: bytes) -> str:
-	# ASSUMPTION: payload carries an event type and an event id. Otherwise fall back to a body hash.
-	event_type = str(payload.get("event_type") or payload.get("event") or "unknown")
+def _event_type(payload: dict) -> str:
+	# ASSUMPTION: payload carries an event type under "event" or "event_type".
+	return str(payload.get("event_type") or payload.get("event") or "unknown")[:140]
+
+
+def _event_key(account: str, payload: dict, body: bytes) -> str:
+	# ASSUMPTION: payload carries an event id. Otherwise fall back to a hash of the body.
 	event_id = payload.get("event_id") or payload.get("id")
 	if event_id:
-		return f"{event_type}:{event_id}"[:140]
-	return "body:" + hashlib.sha256(body).hexdigest()
+		return f"{account}:{_event_type(payload)}:{event_id}"[:140]
+	return f"{account}:body:" + hashlib.sha256(body).hexdigest()
 
 
 @frappe.whitelist(allow_guest=True)
-def receive_webhook():
-	"""Public endpoint. Rejects unsigned or disabled requests, stores the event and queues processing."""
-	settings = frappe.get_single("EasyEcom Settings")
-	if not settings.enabled:
-		frappe.throw("EasyEcom connector is disabled.", frappe.PermissionError)
+def receive_webhook(account: str | None = None):
+	"""Public endpoint. URL: /api/method/easyecom_connector.webhooks.receive_webhook?account=<company>.
+
+	Rejects unknown, disabled or unsigned requests, stores the event and queues processing.
+	"""
+	if not account or not frappe.db.exists(ACCOUNT_DOCTYPE, account):
+		frappe.throw("Unknown EasyEcom account.", frappe.PermissionError)
+	acct = frappe.get_doc(ACCOUNT_DOCTYPE, account)
+	if not acct.enabled:
+		frappe.throw("EasyEcom account is disabled.", frappe.PermissionError)
 
 	body = frappe.request.get_data() or b""
 	signature = frappe.get_request_header(SIGNATURE_HEADER)
-	secret = settings.get_password("webhook_secret", raise_exception=False)
+	secret = acct.get_password("webhook_secret", raise_exception=False)
 	if not verify_signature(secret, body, signature):
-		frappe.log_error(title="EasyEcom webhook rejected", message="Bad or missing signature")
+		frappe.log_error(title="EasyEcom webhook rejected", message=f"Bad or missing signature for {account}")
 		frappe.throw("Invalid signature.", frappe.PermissionError)
 
 	try:
@@ -49,17 +59,18 @@ def receive_webhook():
 		frappe.local.response["http_status_code"] = 400
 		return {"status": "invalid_payload"}
 
-	key = _event_key(payload, body)
+	key = _event_key(account, payload, body)
 	if frappe.db.exists(LOG_DOCTYPE, {"event_key": key}):
 		return {"status": "duplicate"}
 
-	event_type = str(payload.get("event_type") or payload.get("event") or "unknown")
 	try:
 		log = frappe.get_doc(
 			{
 				"doctype": LOG_DOCTYPE,
 				"event_key": key,
-				"event_type": event_type[:140],
+				"event_type": _event_type(payload),
+				"easyecom_account": account,
+				"company": acct.company,
 				"status": "Queued",
 				"attempts": 0,
 				"received_at": now_datetime(),
@@ -88,11 +99,10 @@ def process_webhook_log(log_name: str):
 		handler = HANDLERS.get(log.event_type)
 		if handler is None:
 			log.status = "Ignored"
-			log.last_error = None
 		else:
-			handler(payload)
+			handler(payload, log.easyecom_account)
 			log.status = "Processed"
-			log.last_error = None
+		log.last_error = None
 	except Exception:
 		log.attempts = (log.attempts or 0) + 1
 		log.last_error = traceback.format_exc()[-MAX_ERROR_LENGTH:]
