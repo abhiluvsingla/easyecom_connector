@@ -1,0 +1,43 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"ee-header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">EasyEcom Connector</span>\", \"col\": 12}}, {\"id\": \"ee-account\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EasyEcom Account\", \"col\": 3}}, {\"id\": \"ee-log\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EasyEcom Webhook Log\", \"col\": 3}}]",
+ "creation": "2026-12-15 00:00:00.000000",
+ "description": "EasyEcom marketplace connector",
+ "doctype": "Workspace",
+ "docstatus": 0,
+ "extends_another_page": 0,
+ "hide_custom": 0,
+ "icon": "",
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "EasyEcom Connector",
+ "links": [],
+ "modified": "2026-12-15 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "EasyEcom Connector",
+ "name": "EasyEcom Connector",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 998.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "EasyEcom Account",
+   "link_to": "EasyEcom Account",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "EasyEcom Webhook Log",
+   "link_to": "EasyEcom Webhook Log",
+   "type": "DocType"
+  }
+ ],
+ "title": "EasyEcom Connector"
+}

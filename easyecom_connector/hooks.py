@@ -16,3 +16,13 @@ scheduler_events = {
 		"*/10 * * * *": ["easyecom_connector.webhooks.retry_failed_webhooks"],
 	}
 }
+
+# Adds the connector to the Apps screen and links it to its Workspace.
+add_to_apps_screen = [
+	{
+		"name": "easyecom_connector",
+		"logo": "https://raw.githubusercontent.com/abhiluvsingla/easyecom_connector/main/easyecom_connector/public/images/easyecom.svg",
+		"title": "EasyEcom Connector",
+		"route": "/app/easyecom-connector",
+	}
+]
