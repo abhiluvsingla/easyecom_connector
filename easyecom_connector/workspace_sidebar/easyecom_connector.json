@@ -1,0 +1,56 @@
+{
+ "creation": "2026-12-15 00:00:00.000000",
+ "modified": "2026-12-15 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "docstatus": 0,
+ "app": "easyecom_connector",
+ "doctype": "Workspace Sidebar",
+ "header_icon": "shopping-cart",
+ "idx": 0,
+ "module": "EasyEcom Connector",
+ "name": "EasyEcom Connector",
+ "standard": 1,
+ "title": "EasyEcom Connector",
+ "items": [
+  {
+   "child": 0,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Home",
+   "link_to": "EasyEcom Connector",
+   "link_type": "Workspace",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link",
+   "icon": "home"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "EasyEcom Account",
+   "link_to": "EasyEcom Account",
+   "link_type": "DocType",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link",
+   "icon": "settings"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Webhook Log",
+   "link_to": "EasyEcom Webhook Log",
+   "link_type": "DocType",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link",
+   "icon": "list"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "creation": "2026-12-15 00:00:00.000000",
+ "modified": "2026-12-15 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "docstatus": 0,
+ "app": "easyecom_connector",
+ "bg_color": "blue",
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon": "shopping-cart",
+ "icon_type": "Link",
+ "idx": 0,
+ "label": "EasyEcom Connector",
+ "link_to": "EasyEcom Connector",
+ "link_type": "Workspace Sidebar",
+ "logo_url": "",
+ "name": "EasyEcom Connector",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}
