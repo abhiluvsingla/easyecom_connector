@@ -8,4 +8,11 @@ app_license = "MIT"
 # ERPNext must be installed on the site before this app can be installed.
 required_apps = ["erpnext"]
 
-# Scheduled and webhook hooks are added in later steps (token refresh, retries).
+scheduler_events = {
+	"cron": {
+		# Refresh the EasyEcom token well before it expires.
+		"*/30 * * * *": ["easyecom_connector.tasks.refresh_token_if_needed"],
+		# Re-queue failed webhook events whose retry time has passed.
+		"*/10 * * * *": ["easyecom_connector.webhooks.retry_failed_webhooks"],
+	}
+}
